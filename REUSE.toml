@@ -46,3 +46,9 @@ path = [".idea/**", "app/schemas/com.nextcloud.client.database.NextcloudDatabase
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2016-2025 Nextcloud GmbH and Nextcloud contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = ["app/src/main/res/mipmap-**dpi/ic_launcher.png", "app/src/main/res/drawable-**dpi/ic_launcher_foreground.png", "app/src/main/res/drawable-**dpi/logo.png", "app/src/main/res/drawable-**dpi/nextcloud_logo.png"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 SKY MOUNTAIN GRAPHICS LLC"
+SPDX-License-Identifier = "LicenseRef-SkyMountainTrademarks"
