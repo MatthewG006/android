@@ -167,7 +167,7 @@ android {
     productFlavors {
         // used for f-droid
         register("generic") {
-            applicationId = "com.nextcloud.client"
+            applicationId = "com.skymountaincloud.app"
             dimension = "default"
         }
 
