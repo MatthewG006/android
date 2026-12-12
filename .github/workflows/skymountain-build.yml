@@ -17,10 +17,10 @@ jobs:
           java-version: 21
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-      - name: Build debug APK (gplay flavor)
-        run: ./gradlew assembleGplayDebug
+      - name: Build debug APK (generic flavor)
+        run: ./gradlew assembleGenericDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: skymountaincloud-debug-apk
-          path: app/build/outputs/apk/gplay/debug/*.apk
+          path: app/build/outputs/apk/generic/debug/*.apk
