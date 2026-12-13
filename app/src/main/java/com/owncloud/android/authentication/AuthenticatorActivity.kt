@@ -461,9 +461,35 @@ open class AuthenticatorActivity :
         showAuthStatus()
         binding.hostUrlFrame.visibility = View.GONE
         binding.hostUrlInputHelperText.visibility = View.GONE
-        binding.serversSpinner.visibility = View.VISIBLE
 
         val enforcedServers = EnforcedServerPolicy.parse(getString(R.string.enforce_servers))
+
+        // Sky Mountain Cloud: a single enforced server needs no choice; go straight to login.
+        // This runs from onCreate, before OperationsService binds, so defer the server
+        // check until onOperationsServiceBound() (same pattern as completeLoginFlow);
+        // calling checkServerFromInput() now would be dropped with the spinner stuck.
+        if (enforcedServers.size == 1) {
+            binding.serversSpinner.visibility = View.GONE
+            binding.hostUrlInput.setText(enforcedServers.single().url)
+            if (waitingForOpId != NO_PENDING_OPERATION) {
+                return
+            }
+            loginFlow.isCompleted = false
+            isRedirectedToTheDefaultBrowser = false
+            if (operationsServiceBinder == null) {
+                serverStatus = AuthenticatorStatus(
+                    R.drawable.progress_small,
+                    getString(R.string.auth_testing_connection)
+                )
+                showServerStatus()
+                isServerCheckPendingServiceBinding = true
+            } else {
+                checkServerFromInput()
+            }
+            return
+        }
+
+        binding.serversSpinner.visibility = View.VISIBLE
         val serverUrls = listOf(EMPTY_STRING) + enforcedServers.map { it.url }
 
         binding.serversSpinner.adapter = ArrayAdapter<String>(this, R.layout.enforced_servers_spinner).apply {
@@ -1065,6 +1091,7 @@ open class AuthenticatorActivity :
         }
 
         return Intent(this, FileDisplayActivity::class.java).apply {
+            putExtra(FileDisplayActivity.EXTRA_OPEN_MEMORIES_HOME, true)
             action = FileDisplayActivity.RESTART
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }

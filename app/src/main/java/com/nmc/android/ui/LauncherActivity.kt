@@ -79,17 +79,27 @@ class LauncherActivity :
     }
 
     private fun openNextScreen() {
-        val nextScreen = when {
-            accountManager.user.isAnonymous -> AuthenticatorActivity::class.java
+        when {
+            accountManager.user.isAnonymous -> startActivity(Intent(this, AuthenticatorActivity::class.java))
 
             MDMConfig.enforceProtection(this) &&
-                appPreferences.lockPreference == AppLock.NONE -> SettingsActivity::class.java
+                appPreferences.lockPreference == AppLock.NONE ->
+                startActivity(Intent(this, SettingsActivity::class.java))
 
-            else -> FileDisplayActivity::class.java
+            else -> openMemoriesHome()
         }
 
-        startActivity(Intent(this, nextScreen))
         finish()
+    }
+
+    private fun openMemoriesHome() {
+        // Route through FileDisplayActivity, which opens Memories on top of Files.
+        // (startActivities stacking proved unreliable, and the post-login path
+        // bypasses this launcher entirely.)
+        startActivity(
+            Intent(this, FileDisplayActivity::class.java)
+                .putExtra(FileDisplayActivity.EXTRA_OPEN_MEMORIES_HOME, true)
+        )
     }
 
     companion object {
