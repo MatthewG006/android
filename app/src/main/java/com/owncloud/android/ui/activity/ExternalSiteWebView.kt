@@ -11,14 +11,14 @@ package com.owncloud.android.ui.activity
 import android.annotation.SuppressLint
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
+import android.util.Base64
 import android.view.MenuItem
 import android.view.View
 import android.view.Window
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
-import android.webkit.WebSettings
-import android.util.Base64
 import android.webkit.CookieManager
+import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
@@ -107,28 +107,61 @@ open class ExternalSiteWebView : FileActivity() {
     /**
      * Nextcloud accepts HTTP Basic auth with the stored app password for web
      * routes (Session::logClientIn), which establishes a web session cookie.
-     * Only send credentials to our own server host.
+     * WebView does not reliably send an Authorization extra header, so first
+     * make a native request, capture the session cookies, and inject them
+     * into the WebView cookie store. Only send credentials to our own host.
      */
     private fun loadWithAutoSignIn(targetUrl: String) {
-        val headers = mutableMapOf<String, String>()
-        try {
+        val authorization = try {
             val account = userAccountManager.currentAccount
-            if (account != null) {
+            if (account == null) {
+                null
+            } else {
                 val client = OwnCloudClientFactory.createOwnCloudClient(account, this)
                 val targetHost = android.net.Uri.parse(targetUrl).host
-                if (targetHost != null && targetHost == client.baseUri.host) {
+                if (targetHost == null || targetHost != client.baseUri.host) {
+                    null
+                } else {
                     val credentials = client.credentials
                     val token = Base64.encodeToString(
                         "${credentials.username}:${credentials.authToken}".toByteArray(),
                         Base64.NO_WRAP
                     )
-                    headers["Authorization"] = "Basic $token"
+                    "Basic $token"
                 }
             }
         } catch (e: Exception) {
             Log_OC.w(TAG, "Auto sign-in unavailable: ${e.javaClass.simpleName}")
+            null
         }
-        webView.loadUrl(targetUrl, headers)
+
+        if (authorization == null) {
+            webView.loadUrl(targetUrl)
+            return
+        }
+
+        Thread {
+            try {
+                val connection = java.net.URL(targetUrl).openConnection() as java.net.HttpURLConnection
+                connection.instanceFollowRedirects = false
+                connection.setRequestProperty("Authorization", authorization)
+                connection.setRequestProperty("User-Agent", MainApp.userAgent)
+                connection.connectTimeout = CONNECT_TIMEOUT_MS
+                connection.readTimeout = READ_TIMEOUT_MS
+                val cookies = connection.headerFields["Set-Cookie"].orEmpty()
+                connection.disconnect()
+                val cookieManager = CookieManager.getInstance()
+                cookies.forEach { cookieManager.setCookie(targetUrl, it) }
+                cookieManager.flush()
+            } catch (e: Exception) {
+                Log_OC.w(TAG, "Auto sign-in cookie capture failed: ${e.javaClass.simpleName}")
+            }
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    webView.loadUrl(targetUrl)
+                }
+            }
+        }.start()
     }
 
     private fun setupToolbarAndDrawer() {
@@ -246,6 +279,8 @@ open class ExternalSiteWebView : FileActivity() {
         const val EXTRA_TEMPLATE = "TEMPLATE"
 
         private const val CUSTOM_ERROR_MIME_TYPE = "text/html; charset=UTF-8"
+        private const val CONNECT_TIMEOUT_MS = 10_000
+        private const val READ_TIMEOUT_MS = 15_000
         private val TAG = ExternalSiteWebView::class.java.simpleName
     }
 }
