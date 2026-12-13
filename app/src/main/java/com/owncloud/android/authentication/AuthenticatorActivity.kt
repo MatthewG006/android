@@ -461,9 +461,18 @@ open class AuthenticatorActivity :
         showAuthStatus()
         binding.hostUrlFrame.visibility = View.GONE
         binding.hostUrlInputHelperText.visibility = View.GONE
-        binding.serversSpinner.visibility = View.VISIBLE
 
         val enforcedServers = EnforcedServerPolicy.parse(getString(R.string.enforce_servers))
+
+        // Sky Mountain Cloud: a single enforced server needs no choice; go straight to login.
+        if (enforcedServers.size == 1) {
+            binding.serversSpinner.visibility = View.GONE
+            binding.hostUrlInput.setText(enforcedServers.single().url)
+            checkServerFromInput()
+            return
+        }
+
+        binding.serversSpinner.visibility = View.VISIBLE
         val serverUrls = listOf(EMPTY_STRING) + enforcedServers.map { it.url }
 
         binding.serversSpinner.adapter = ArrayAdapter<String>(this, R.layout.enforced_servers_spinner).apply {
