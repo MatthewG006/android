@@ -1091,6 +1091,7 @@ open class AuthenticatorActivity :
         }
 
         return Intent(this, FileDisplayActivity::class.java).apply {
+            putExtra(FileDisplayActivity.EXTRA_OPEN_MEMORIES_HOME, true)
             action = FileDisplayActivity.RESTART
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
