@@ -288,9 +288,24 @@ class FileDisplayActivity :
         savedInstanceState?.let { showSortListGroup(it.getBoolean(KEY_IS_SORT_GROUP_VISIBLE)) }
 
         resetInvalidStoragePath()
+        maybeOpenMemoriesHome()
         observeWorkers()
         registerBackPressCallback()
         setupDrawer(menuItemId)
+    }
+
+    private fun maybeOpenMemoriesHome() {
+        if (!intent.getBooleanExtra(EXTRA_OPEN_MEMORIES_HOME, false)) return
+        intent.removeExtra(EXTRA_OPEN_MEMORIES_HOME)
+        startActivity(
+            Intent(this, ExternalSiteWebView::class.java)
+                .putExtra(ExternalSiteWebView.EXTRA_TITLE, "Memories")
+                .putExtra(
+                    ExternalSiteWebView.EXTRA_URL,
+                    "https://app.skymountaincloud.com/index.php/apps/memories/"
+                )
+                .putExtra(ExternalSiteWebView.EXTRA_SHOW_SIDEBAR, true)
+        )
     }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
@@ -674,6 +689,7 @@ class FileDisplayActivity :
         handleNavigationIntent(intent)
         restartIfRequested(intent)
         handleEcosystemAccountIntent(intent)
+        maybeOpenMemoriesHome()
     }
 
     @SuppressLint("UnsafeIntentLaunch")
@@ -2627,6 +2643,7 @@ class FileDisplayActivity :
 
     companion object {
         const val RESTART = "RESTART"
+        const val EXTRA_OPEN_MEMORIES_HOME = "OPEN_MEMORIES_HOME"
         const val ALL_FILES = "ALL_FILES"
         const val LIST_GROUPFOLDERS = "LIST_GROUPFOLDERS"
         const val ALBUMS = "ALBUMS"
