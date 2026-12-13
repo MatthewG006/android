@@ -23,6 +23,7 @@ import com.nextcloud.utils.mdm.MDMConfig
 import com.owncloud.android.R
 import com.owncloud.android.authentication.AuthenticatorActivity
 import com.owncloud.android.databinding.ActivitySplashBinding
+import com.owncloud.android.ui.activity.ExternalSiteWebView
 import com.owncloud.android.ui.activity.FileDisplayActivity
 import com.owncloud.android.ui.activity.SettingsActivity
 import kotlinx.coroutines.delay
@@ -79,20 +80,31 @@ class LauncherActivity :
     }
 
     private fun openNextScreen() {
-        val nextScreen = when {
-            accountManager.user.isAnonymous -> AuthenticatorActivity::class.java
+        when {
+            accountManager.user.isAnonymous -> startActivity(Intent(this, AuthenticatorActivity::class.java))
 
             MDMConfig.enforceProtection(this) &&
-                appPreferences.lockPreference == AppLock.NONE -> SettingsActivity::class.java
+                appPreferences.lockPreference == AppLock.NONE ->
+                startActivity(Intent(this, SettingsActivity::class.java))
 
-            else -> FileDisplayActivity::class.java
+            else -> openMemoriesHome()
         }
 
-        startActivity(Intent(this, nextScreen))
         finish()
+    }
+
+    private fun openMemoriesHome() {
+        val memoriesIntent = Intent(this, ExternalSiteWebView::class.java)
+            .putExtra(ExternalSiteWebView.EXTRA_TITLE, MEMORIES_TITLE)
+            .putExtra(ExternalSiteWebView.EXTRA_URL, MEMORIES_URL)
+            .putExtra(ExternalSiteWebView.EXTRA_SHOW_SIDEBAR, true)
+
+        startActivities(arrayOf(Intent(this, FileDisplayActivity::class.java), memoriesIntent))
     }
 
     companion object {
         private val SPLASH_DURATION = 1500.milliseconds
+        private const val MEMORIES_TITLE = "Memories"
+        private const val MEMORIES_URL = "https://app.skymountaincloud.com/index.php/apps/memories/"
     }
 }
