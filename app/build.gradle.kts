@@ -113,7 +113,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.nextcloud.client"
+        applicationId = "com.skymountaincloud.app"
         minSdk {
             version = release(28)
         }
@@ -167,12 +167,12 @@ android {
     productFlavors {
         // used for f-droid
         register("generic") {
-            applicationId = "com.nextcloud.client"
+            applicationId = "com.skymountaincloud.app"
             dimension = "default"
         }
 
         register("gplay") {
-            applicationId = "com.nextcloud.client"
+            applicationId = "com.skymountaincloud.app"
             dimension = "default"
         }
 

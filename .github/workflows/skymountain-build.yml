@@ -1,0 +1,54 @@
+name: Sky Mountain Cloud build
+
+on:
+  push:
+    branches: [skymountain]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK (generic flavor)
+        run: ./gradlew assembleGenericDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: skymountaincloud-debug-apk
+          path: app/build/outputs/apk/generic/debug/*.apk
+  smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: skymountaincloud-debug-apk
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch app on emulator and dump logcat on crash
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r apk/*.apk
+            adb logcat -c
+            adb shell am start -n com.skymountaincloud.app/com.nmc.android.ui.LauncherActivity
+            sleep 10
+            adb shell pidof com.skymountaincloud.app || (echo "APP NOT RUNNING - CRASH LOG:"; adb logcat -d *:E; adb logcat -d | grep -A 50 "FATAL EXCEPTION"; exit 1)
+            adb shell dumpsys activity activities | grep -m1 ResumedActivity
+            echo "App launched and still running"
