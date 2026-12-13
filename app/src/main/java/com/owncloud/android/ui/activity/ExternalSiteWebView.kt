@@ -17,6 +17,8 @@ import android.view.Window
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
+import android.util.Base64
+import android.webkit.CookieManager
 import android.webkit.WebView
 import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
@@ -27,6 +29,7 @@ import com.nextcloud.utils.extensions.isWebViewAvailable
 import com.owncloud.android.MainApp
 import com.owncloud.android.R
 import com.owncloud.android.databinding.ExternalsiteWebviewBinding
+import com.owncloud.android.lib.common.OwnCloudClientFactory
 import com.owncloud.android.lib.common.utils.Log_OC
 import com.owncloud.android.ui.NextcloudWebViewClient
 import com.owncloud.android.ui.navigation.model.ActionBarStyle
@@ -93,9 +96,39 @@ open class ExternalSiteWebView : FileActivity() {
         setupWebSettings(webView.settings)
         webView.webViewClient = createWebViewClient()
 
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
+
         proxyUtil?.applyProxy {
-            url?.let { webView.loadUrl(it) }
+            url?.let { loadWithAutoSignIn(it) }
         }
+    }
+
+    /**
+     * Nextcloud accepts HTTP Basic auth with the stored app password for web
+     * routes (Session::logClientIn), which establishes a web session cookie.
+     * Only send credentials to our own server host.
+     */
+    private fun loadWithAutoSignIn(targetUrl: String) {
+        val headers = mutableMapOf<String, String>()
+        try {
+            val account = userAccountManager.currentAccount
+            if (account != null) {
+                val client = OwnCloudClientFactory.createOwnCloudClient(account, this)
+                val targetHost = android.net.Uri.parse(targetUrl).host
+                if (targetHost != null && targetHost == client.baseUri.host) {
+                    val credentials = client.credentials
+                    val token = Base64.encodeToString(
+                        "${credentials.username}:${credentials.authToken}".toByteArray(),
+                        Base64.NO_WRAP
+                    )
+                    headers["Authorization"] = "Basic $token"
+                }
+            }
+        } catch (e: Exception) {
+            Log_OC.w(TAG, "Auto sign-in unavailable: ${e.javaClass.simpleName}")
+        }
+        webView.loadUrl(targetUrl, headers)
     }
 
     private fun setupToolbarAndDrawer() {
