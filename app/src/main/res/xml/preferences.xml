@@ -140,6 +140,10 @@
 			android:id="@+id/privacy"
 			android:key="privacy"/>
 		<Preference
+			android:title="@string/prefs_delete_account"
+			android:summary="@string/prefs_delete_account_summary"
+			android:key="delete_account"/>
+		<Preference
 			android:title="@string/prefs_sourcecode"
 			android:id="@+id/sourcecode"
 			android:key="sourcecode"/>

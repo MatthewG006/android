@@ -88,6 +88,8 @@
     <string name="url_help">https://www.skymountaincloud.com/</string>
     <bool name="privacy_enabled">true</bool>
     <string name="privacy_url">https://www.skymountaincloud.com/privacy/</string>
+    <bool name="delete_account_enabled">true</bool>
+    <string name="delete_account_url">https://www.skymountaincloud.com/delete-account/</string>
     <bool name="imprint_enabled">true</bool>
     <bool name="recommend_enabled">false</bool>
     <bool name="logger_enabled">true</bool>
