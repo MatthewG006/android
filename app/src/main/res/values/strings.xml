@@ -189,6 +189,8 @@
     <string name="prefs_help">Help</string>
     <string name="prefs_recommend">Recommend to a friend</string>
     <string name="prefs_imprint">Imprint</string>
+    <string name="prefs_delete_account">Delete account</string>
+    <string name="prefs_delete_account_summary">Request deletion of your account and files</string>
     <string name="prefs_value_theme_light">Light</string>
     <string name="prefs_value_theme_dark">Dark</string>
     <string name="prefs_value_theme_system">Follow system</string>

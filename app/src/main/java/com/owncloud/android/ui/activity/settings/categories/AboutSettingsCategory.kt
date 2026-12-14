@@ -53,6 +53,15 @@ class AboutSettingsCategory(
             openPrivacyPolicy(category, it)
         }
 
+        val deleteAccountEnabled = isEnabled(R.bool.delete_account_enabled) &&
+            URLUtil.isValidUrl(activity.getString(R.string.delete_account_url))
+        category.bindOrRemove(fragment.findPreference<Preference>(DELETE_ACCOUNT_KEY), deleteAccountEnabled) {
+            activity.startExternalSiteWebView(
+                activity.getString(R.string.prefs_delete_account),
+                activity.getString(R.string.delete_account_url)
+            )
+        }
+
         category.bindOrRemove(
             fragment.findPreference<Preference>(SOURCE_CODE_KEY),
             isEnabled(R.bool.sourcecode_enabled)
@@ -98,6 +107,7 @@ class AboutSettingsCategory(
         private const val ABOUT_APP_KEY = "about_app"
         private const val LICENSE_KEY = "license"
         private const val PRIVACY_KEY = "privacy"
+        private const val DELETE_ACCOUNT_KEY = "delete_account"
         private const val SOURCE_CODE_KEY = "sourcecode"
     }
 }
