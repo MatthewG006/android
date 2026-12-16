@@ -53,7 +53,7 @@ jobs:
               with:
                   token: ${{ secrets.CODECOV_TOKEN }}
                   flags: unit
-                  fail_ci_if_error: true
+                  fail_ci_if_error: false
                   files: app/build/reports/jacoco/jacocoTestGplayDebugUnitTestReport/jacoco.xml
 
             - name: Upload jacoco artifacts
