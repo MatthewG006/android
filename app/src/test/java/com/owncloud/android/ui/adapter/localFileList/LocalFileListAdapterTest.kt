@@ -79,6 +79,13 @@ class LocalFileListAdapterTest {
     }
 
     @Test
+    fun filterByExtensionDropsFoldersAndOtherFiles() {
+        val files = listOf(File("/sdcard/Truist"), File("/sdcard/report.pdf"), File("/sdcard/clip.MP4"))
+
+        assertEquals(listOf(files[2]), LocalFileListAdapter.filterByName(files, ".mp4"))
+    }
+
+    @Test
     fun filterIgnoresParentDirectoriesOfTheFilePath() {
         val files = listOf(File("/sdcard/holiday/invoice.pdf"))
 

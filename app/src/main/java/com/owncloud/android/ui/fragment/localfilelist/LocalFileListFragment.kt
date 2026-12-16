@@ -187,6 +187,10 @@ class LocalFileListFragment :
     //endregion
 
     //region File selection
+    fun filterFiles(query: String) {
+        if (::adapter.isInitialized) adapter.filter(query)
+    }
+
     fun collectCheckedFilePaths(onCompleted: (Array<String>) -> Unit) = adapter.collectCheckedFilePaths(onCompleted)
 
     val checkedFilesCount: Int
