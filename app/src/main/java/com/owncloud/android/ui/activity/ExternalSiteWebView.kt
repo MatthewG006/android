@@ -13,6 +13,7 @@ import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.util.Base64
 import android.view.MenuItem
+import androidx.core.net.toUri
 import android.view.View
 import android.view.Window
 import android.webkit.WebResourceError
@@ -118,7 +119,7 @@ open class ExternalSiteWebView : FileActivity() {
                 null
             } else {
                 val client = OwnCloudClientFactory.createOwnCloudClient(account, this)
-                val targetHost = android.net.Uri.parse(targetUrl).host
+                val targetHost = targetUrl.toUri().host
                 if (targetHost == null || targetHost != client.baseUri.host) {
                     null
                 } else {

@@ -254,6 +254,8 @@ android {
             "StringFormatInvalid",
             "MissingQuantity",
             "IconXmlAndPng",
+            "IconLauncherShape",
+            "IconDuplicates",
             "SelectedPhotoAccess",
             "UnsafeIntentLaunch",
             "OldTargetApi",
