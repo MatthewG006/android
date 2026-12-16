@@ -136,6 +136,17 @@ class UploadFilesActivity :
             searchView = (menu.findItem(R.id.action_search).actionView as SearchView).also {
                 viewThemeUtils.androidx.themeToolbarSearchView(it)
                 it.setOnSearchClickListener { toolbarSpinner.visibility = View.GONE }
+                it.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                    override fun onQueryTextSubmit(query: String?): Boolean {
+                        fileListFragment.filterFiles(query.orEmpty())
+                        return true
+                    }
+
+                    override fun onQueryTextChange(newText: String?): Boolean {
+                        fileListFragment.filterFiles(newText.orEmpty())
+                        return true
+                    }
+                })
             }
 
             menu.findItem(R.id.action_choose_storage_path)?.let { item ->
