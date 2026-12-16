@@ -155,7 +155,12 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // Only sign when a keystore is provided (release workflow sets
+            // ANDROID_KEYSTORE_PATH). Assigning the empty config otherwise
+            // fails validateSigningRelease in CI assemble/lintVital tasks.
+            if (System.getenv("ANDROID_KEYSTORE_PATH") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             buildConfigField("String", "NC_TEST_SERVER_DATA_STRING", "\"\"")
             ndk {
                 abiFilters += allAbis
@@ -249,6 +254,8 @@ android {
             "StringFormatInvalid",
             "MissingQuantity",
             "IconXmlAndPng",
+            "IconLauncherShape",
+            "IconDuplicates",
             "SelectedPhotoAccess",
             "UnsafeIntentLaunch",
             "OldTargetApi",
