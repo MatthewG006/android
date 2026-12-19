@@ -120,8 +120,8 @@ android {
         targetSdk {
             version = release(36)
         }
-        versionCode = 10000000
-        versionName = "1.0.0"
+        versionCode = 10000001
+        versionName = "1.0.1"
 
         buildConfigField("boolean", "CI", ciBuild.toString())
         buildConfigField("boolean", "RUNTIME_PERF_ANALYSIS", perfAnalysis.toString())
